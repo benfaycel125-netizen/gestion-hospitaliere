@@ -1,0 +1,979 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Système de Gestion Hospitalière</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);
+            min-height: 100vh;
+        }
+
+        .medical-pattern {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                repeating-linear-gradient(90deg, rgba(33, 150, 243, 0.03) 0px, transparent 1px, transparent 40px, rgba(33, 150, 243, 0.03) 41px),
+                repeating-linear-gradient(0deg, rgba(33, 150, 243, 0.03) 0px, transparent 1px, transparent 40px, rgba(33, 150, 243, 0.03) 41px);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .screen {
+            display: none;
+            animation: fadeIn 0.3s ease-in;
+            position: relative;
+            z-index: 1;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Login Screen */
+        .login-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .login-card {
+            background: white;
+            padding: 50px;
+            border-radius: 25px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+            width: 100%;
+            max-width: 450px;
+            border-top: 8px solid #1976d2;
+        }
+
+        .login-card h1 {
+            text-align: center;
+            color: #1565c0;
+            margin-bottom: 15px;
+            font-size: 32px;
+        }
+
+        .login-card p {
+            text-align: center;
+            color: #546e7a;
+            margin-bottom: 35px;
+            font-size: 16px;
+        }
+
+        .input-group {
+            margin-bottom: 25px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 10px;
+            color: #424242;
+            font-weight: 600;
+            font-size: 15px;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 14px 18px;
+            border: 2px solid #e3f2fd;
+            border-radius: 12px;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: #1976d2;
+            box-shadow: 0 0 0 3px rgba(25, 118, 210, 0.1);
+        }
+
+        .btn-login {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, #1976d2 0%, #42a5f5 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 18px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 6px 25px rgba(25, 118, 210, 0.4);
+        }
+
+        .btn-login:hover {
+            background: linear-gradient(135deg, #1565c0 0%, #1976d2 100%);
+            transform: translateY(-3px);
+            box-shadow: 0 10px 35px rgba(25, 118, 210, 0.5);
+        }
+
+        .main-container {
+            padding: 20px;
+            max-width: 1400px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        .header {
+            background: white;
+            padding: 20px 30px;
+            border-radius: 15px;
+            margin-bottom: 25px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            border-left: 5px solid #1976d2;
+        }
+
+        .header h2 {
+            color: #1565c0;
+            font-size: 26px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn-back {
+            padding: 12px 28px;
+            background: linear-gradient(135deg, #1976d2 0%, #1565c0 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(25, 118, 210, 0.3);
+        }
+
+        .btn-back:hover {
+            background: linear-gradient(135deg, #1565c0 0%, #0d47a1 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(25, 118, 210, 0.4);
+        }
+
+        .services-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 25px;
+            padding: 20px 0;
+        }
+
+        .service-card {
+            background: white;
+            border-radius: 18px;
+            padding: 30px 25px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.08);
+            border: 2px solid transparent;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .service-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 5px;
+            background: linear-gradient(90deg, #1976d2, #42a5f5);
+        }
+
+        .service-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 15px 40px rgba(25, 118, 210, 0.2);
+            border-color: #1976d2;
+        }
+
+        .service-icon {
+            width: 90px;
+            height: 90px;
+            margin: 0 auto 20px;
+            background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 45px;
+            transition: all 0.3s;
+            box-shadow: 0 5px 15px rgba(25, 118, 210, 0.2);
+        }
+
+        .service-card:hover .service-icon {
+            transform: scale(1.1) rotate(5deg);
+            background: linear-gradient(135deg, #1976d2 0%, #42a5f5 100%);
+        }
+
+        .service-card h3 {
+            color: #1565c0;
+            font-size: 19px;
+            font-weight: 600;
+        }
+
+        .search-bar {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 25px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            border-left: 5px solid #4caf50;
+        }
+
+        .search-bar input {
+            flex: 1;
+            min-width: 280px;
+            padding: 14px 20px;
+            border: 2px solid #e3f2fd;
+            border-radius: 12px;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+
+        .search-bar input:focus {
+            outline: none;
+            border-color: #1976d2;
+            box-shadow: 0 0 0 3px rgba(25, 118, 210, 0.1);
+        }
+
+        .btn-add {
+            padding: 14px 30px;
+            background: linear-gradient(135deg, #4caf50 0%, #66bb6a 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            white-space: nowrap;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(76, 175, 80, 0.3);
+        }
+
+        .btn-add:hover {
+            background: linear-gradient(135deg, #388e3c 0%, #4caf50 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(76, 175, 80, 0.4);
+        }
+
+        .chambres-list {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .chambre-card {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+            border-left: 5px solid #1976d2;
+            transition: all 0.3s;
+        }
+
+        .chambre-card:hover {
+            box-shadow: 0 8px 30px rgba(0,0,0,0.12);
+            transform: translateX(5px);
+        }
+
+        .chambre-card h3 {
+            color: #1565c0;
+            margin-bottom: 18px;
+            font-size: 22px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .lits-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 18px;
+        }
+
+        .lit-card {
+            background: linear-gradient(135deg, #f5f5f5 0%, #eeeeee 100%);
+            padding: 18px;
+            border-radius: 12px;
+            text-align: center;
+            border: 2px solid #e0e0e0;
+            transition: all 0.3s;
+        }
+
+        .lit-card:hover {
+            border-color: #1976d2;
+            background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);
+        }
+
+        .lit-card h4 {
+            margin-bottom: 12px;
+            color: #424242;
+            font-size: 15px;
+            font-weight: 600;
+        }
+
+        .btn-lit {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 15px;
+            transition: all 0.3s;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+        }
+
+        .btn-lit.libre {
+            background: linear-gradient(135deg, #4caf50 0%, #66bb6a 100%);
+            color: white;
+        }
+
+        .btn-lit.libre:hover {
+            background: linear-gradient(135deg, #388e3c 0%, #4caf50 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(76, 175, 80, 0.3);
+        }
+
+        .patient-form {
+            background: white;
+            padding: 35px;
+            border-radius: 18px;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.1);
+            margin-bottom: 25px;
+            border-top: 5px solid #1976d2;
+        }
+
+        .form-section {
+            margin-bottom: 35px;
+            padding: 25px;
+            background: linear-gradient(135deg, #fafafa 0%, #f5f5f5 100%);
+            border-radius: 12px;
+            border-left: 4px solid #1976d2;
+        }
+
+        .form-section h3 {
+            color: #1565c0;
+            margin-bottom: 20px;
+            padding-bottom: 12px;
+            border-bottom: 3px solid #e3f2fd;
+            font-size: 22px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .photo-upload {
+            display: flex;
+            gap: 25px;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+        }
+
+        .photo-preview {
+            width: 160px;
+            height: 160px;
+            border: 3px dashed #1976d2;
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s;
+        }
+
+        .photo-preview:hover {
+            border-color: #0d47a1;
+            transform: scale(1.05);
+            box-shadow: 0 5px 20px rgba(25, 118, 210, 0.3);
+        }
+
+        .photo-preview img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .photo-preview span {
+            font-size: 50px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 18px;
+            margin-bottom: 18px;
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #424242;
+            font-weight: 600;
+            font-size: 15px;
+        }
+
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px 18px;
+            border: 2px solid #e3f2fd;
+            border-radius: 10px;
+            font-size: 15px;
+            transition: all 0.3s;
+            background: white;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #1976d2;
+            box-shadow: 0 0 0 3px rgba(25, 118, 210, 0.1);
+        }
+
+        .form-group textarea {
+            min-height: 90px;
+            resize: vertical;
+        }
+
+        .postop-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 3px 15px rgba(0,0,0,0.08);
+        }
+
+        .postop-table th,
+        .postop-table td {
+            padding: 14px;
+            border: 1px solid #e3f2fd;
+            text-align: center;
+        }
+
+        .postop-table th {
+            background: linear-gradient(135deg, #1976d2 0%, #42a5f5 100%);
+            color: white;
+            font-weight: 600;
+            font-size: 16px;
+        }
+
+        .postop-table input {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #e3f2fd;
+            border-radius: 8px;
+            transition: all 0.3s;
+        }
+
+        .postop-table input:focus {
+            outline: none;
+            border-color: #1976d2;
+        }
+
+        .btn-save {
+            width: 100%;
+            padding: 18px;
+            background: linear-gradient(135deg, #4caf50 0%, #66bb6a 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 18px;
+            font-weight: 700;
+            cursor: pointer;
+            margin-top: 25px;
+            transition: all 0.3s;
+            box-shadow: 0 5px 20px rgba(76, 175, 80, 0.3);
+        }
+
+        .btn-save:hover {
+            background: linear-gradient(135deg, #388e3c 0%, #4caf50 100%);
+            transform: translateY(-3px);
+            box-shadow: 0 8px 30px rgba(76, 175, 80, 0.4);
+        }
+
+        .qr-section {
+            background: white;
+            padding: 40px;
+            border-radius: 18px;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.1);
+            margin-top: 25px;
+            text-align: center;
+            border-top: 5px solid #1976d2;
+        }
+
+        .qr-section h3 {
+            color: #1565c0;
+            margin-bottom: 25px;
+            font-size: 24px;
+        }
+
+        #qrcode {
+            display: inline-block;
+            padding: 20px;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        }
+
+        .app-link {
+            margin-top: 25px;
+            padding: 20px;
+            background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);
+            border-radius: 12px;
+            word-break: break-all;
+        }
+
+        .app-link a {
+            color: #1976d2;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 16px;
+        }
+
+        @media (max-width: 768px) {
+            .login-card {
+                padding: 35px 25px;
+            }
+
+            .services-grid {
+                grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+                gap: 15px;
+            }
+
+            .service-icon {
+                width: 70px;
+                height: 70px;
+                font-size: 35px;
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+
+            .postop-table {
+                font-size: 13px;
+            }
+
+            .postop-table th,
+            .postop-table td {
+                padding: 10px 5px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="medical-pattern"></div>
+
+    <!-- Login Screen -->
+    <div id="loginScreen" class="screen active">
+        <div class="login-container">
+            <div class="login-card">
+                <h1>🏥 Connexion</h1>
+                <p>Système de Gestion Hospitalière</p>
+                <div class="input-group">
+                    <label>👤 Nom du médecin</label>
+                    <input type="text" id="nomMedecin" placeholder="Entrez votre nom">
+                </div>
+                <div class="input-group">
+                    <label>🔑 Identifiant</label>
+                    <input type="text" id="loginMedecin" placeholder="Entrez l'identifiant">
+                </div>
+                <div class="input-group">
+                    <label>🔒 Mot de passe</label>
+                    <input type="password" id="mdpMedecin" placeholder="Entrez le mot de passe">
+                </div>
+                <button class="btn-login" onclick="login()">SE CONNECTER</button>
+                
+                <div class="qr-section" style="margin-top: 40px;">
+                    <h3>📱 Partagez l'application</h3>
+                    <div id="qrcode"></div>
+                    <div class="app-link">
+                        <p><strong>Lien de partage :</strong></p>
+                        <a href="#" id="appLink" target="_blank">Cliquez pour copier</a>
+                    </div>
+                    <p style="margin-top: 15px; color: #666; font-size: 14px;">
+                        <em>Sauvegardez cette page ou hébergez-la sur Netlify/GitHub Pages</em>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Dashboard Screen -->
+    <div id="dashboardScreen" class="screen">
+        <div class="main-container">
+            <div class="header">
+                <h2>🏥 Tableau de Bord</h2>
+                <button class="btn-back" onclick="showScreen('loginScreen')">🚪 Déconnexion</button>
+            </div>
+            <div style="text-align: center; padding: 100px 20px;">
+                <button class="btn-login" style="max-width: 400px; margin: 0 auto;" onclick="showScreen('servicesScreen')">🩺 Accéder aux Services Médicaux</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Services Screen -->
+    <div id="servicesScreen" class="screen">
+        <div class="main-container">
+            <div class="header">
+                <h2>🏥 Services Médicaux</h2>
+                <button class="btn-back" onclick="showScreen('dashboardScreen')">← Retour</button>
+            </div>
+            <div class="services-grid">
+                <div class="service-card" onclick="showScreen('chambresScreen')">
+                    <div class="service-icon">🦴</div>
+                    <h3>Orthopédie</h3>
+                </div>
+                <div class="service-card" onclick="showScreen('chambresScreen')">
+                    <div class="service-icon">❤️</div>
+                    <h3>Cardiologie</h3>
+                </div>
+                <div class="service-card" onclick="showScreen('chambresScreen')">
+                    <div class="service-icon">👁️</div>
+                    <h3>Ophtalmologie</h3>
+                </div>
+                <div class="service-card" onclick="showScreen('chambresScreen')">
+                    <div class="service-icon">🚑</div>
+                    <h3>UMC Urgences</h3>
+                </div>
+                <div class="service-card" onclick="showScreen('chambresScreen')">
+                    <div class="service-icon">👶</div>
+                    <h3>Maternité</h3>
+                </div>
+                <div class="service-card" onclick="showScreen('chambresScreen')">
+                    <div class="service-icon">🩸</div>
+                    <h3>Hématologie</h3>
+                </div>
+                <div class="service-card" onclick="showScreen('chambresScreen')">
+                    <div class="service-icon">👂</div>
+                    <h3>ORL</h3>
+                </div>
+                <div class="service-card" onclick="showScreen('chambresScreen')">
+                    <div class="service-icon">🎗️</div>
+                    <h3>Oncologie</h3>
+                </div>
+                <div class="service-card" onclick="showScreen('chambresScreen')">
+                    <div class="service-icon">🧒</div>
+                    <h3>Pédiatrie</h3>
+                </div>
+                <div class="service-card" onclick="showScreen('chambresScreen')">
+                    <div class="service-icon">🦷</div>
+                    <h3>Stomatologie</h3>
+                </div>
+                <div class="service-card" onclick="showScreen('chambresScreen')">
+                    <div class="service-icon">🫃</div>
+                    <h3>Gastro-entérologie</h3>
+                </div>
+                <div class="service-card" onclick="showScreen('chambresScreen')">
+                    <div class="service-icon">🦠</div>
+                    <h3>Infection</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Chambres Screen -->
+    <div id="chambresScreen" class="screen">
+        <div class="main-container">
+            <div class="header">
+                <h2>🛏️ Chambres d'Hospitalisation</h2>
+                <button class="btn-back" onclick="showScreen('servicesScreen')">← Retour</button>
+            </div>
+            <div class="search-bar">
+                <input type="text" placeholder="🔍 Rechercher un patient..." onkeyup="searchPatient(this.value)">
+                <button class="btn-add" onclick="showScreen('patientScreen')">➕ Nouveau Patient</button>
+            </div>
+            <div class="chambres-list" id="chambresList"></div>
+        </div>
+    </div>
+
+    <!-- Patient Screen -->
+    <div id="patientScreen" class="screen">
+        <div class="main-container">
+            <div class="header">
+                <h2>📋 Fiche Patient</h2>
+                <button class="btn-back" onclick="showScreen('chambresScreen')">← Retour</button>
+            </div>
+            
+            <div class="patient-form">
+                <div class="form-section">
+                    <h3>👤 Informations Personnelles</h3>
+                    <div class="photo-upload">
+                        <div class="photo-preview" onclick="document.getElementById('photoInput').click()">
+                            <span id="photoPlaceholder">📷</span>
+                            <img id="photoPreview" style="display: none;">
+                        </div>
+                        <input type="file" id="photoInput" accept="image/*" style="display: none;" onchange="previewPhoto(this)">
+                        <div style="flex: 1;">
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label>Nom</label>
+                                    <input type="text" id="nom">
+                                </div>
+                                <div class="form-group">
+                                    <label>Prénom</label>
+                                    <input type="text" id="prenom">
+                                </div>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label>Âge</label>
+                                    <input type="number" id="age">
+                                </div>
+                                <div class="form-group">
+                                    <label>Groupe Sanguin</label>
+                                    <input type="text" id="groupeSanguin" placeholder="A+, B-, O+, AB+...">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Taille (cm)</label>
+                            <input type="number" id="taille">
+                        </div>
+                        <div class="form-group">
+                            <label>Poids (kg)</label>
+                            <input type="number" id="poids">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <h3>🔬 Pré-opératoire</h3>
+                    <div class="form-group">
+                        <label>Diagnostic</label>
+                        <textarea id="diagnostic"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>Observation</label>
+                        <textarea id="observation"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>Bilan</label>
+                        <textarea id="bilan"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>Avis des médecins</label>
+                        <textarea id="avisMedecins"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>Image IRM/Ray X</label>
+                        <input type="file" accept="image/*">
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <h3>⚕️ Opération</h3>
+                    <div class="form-group">
+                        <label>Geste fait</label>
+                        <textarea id="gesteFait"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>Matériel utilisé</label>
+                        <textarea id="materielUtilise"></textarea>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <h3>💊 Post-opératoire</h3>
+                    <table class="postop-table">
+                        <thead>
+                            <tr>
+                                <th>Jour</th>
+                                <th>Médicament</th>
+                                <th>TA</th>
+                                <th>Température (°C)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>Jour 1</strong></td>
+                                <td><input type="text"></td>
+                                <td><input type="text"></td>
+                                <td><input type="text"></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Jour 2</strong></td>
+                                <td><input type="text"></td>
+                                <td><input type="text"></td>
+                                <td><input type="text"></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Jour 3</strong></td>
+                                <td><input type="text"></td>
+                                <td><input type="text"></td>
+                                <td><input type="text"></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <button class="btn-save" onclick="savePatient()">💾 Sauvegarder les données</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+    <script>
+        function showScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(screenId).classList.add('active');
+            
+            if (screenId === 'chambresScreen') {
+                generateChambres();
+            }
+        }
+
+        function login() {
+            const nom = document.getElementById('nomMedecin').value;
+            const loginVal = document.getElementById('loginMedecin').value;
+            const mdp = document.getElementById('mdpMedecin').value;
+            
+            if (nom && loginVal && mdp) {
+                showScreen('dashboardScreen');
+            } else {
+                alert('⚠️ Veuillez remplir tous les champs');
+            }
+        }
+
+        function generateChambres() {
+            const container = document.getElementById('chambresList');
+            container.innerHTML = '';
+            
+            for (let i = 1; i <= 18; i++) {
+                const nbLits = i === 18 ? 1 : 2;
+                const chambreCard = document.createElement('div');
+                chambreCard.className = 'chambre-card';
+                
+                let litsHtml = '';
+                for (let j = 1; j <= nbLits; j++) {
+                    const litName = j === 1 ? 'Lit côté porte' : 'Lit côté fenêtre';
+                    litsHtml += `
+                        <div class="lit-card">
+                            <h4>🛏️ ${litName}</h4>
+                            <button class="btn-lit libre" onclick="openPatient(${i}, ${j})">✅ Libre</button>
+                        </div>
+                    `;
+                }
+                
+                chambreCard.innerHTML = `
+                    <h3>🚪 Chambre ${i}</h3>
+                    <div class="lits-container">
+                        ${litsHtml}
+                    </div>
+                `;
+                
+                container.appendChild(chambreCard);
+            }
+        }
+
+        function openPatient(chambre, lit) {
+            console.log(`Ouverture patient - Chambre ${chambre} - Lit ${lit}`);
+            showScreen('patientScreen');
+        }
+
+        function searchPatient(query) {
+            console.log('Recherche:', query);
+        }
+
+        function previewPhoto(input) {
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    document.getElementById('photoPreview').src = e.target.result;
+                    document.getElementById('photoPreview').style.display = 'block';
+                    document.getElementById('photoPlaceholder').style.display = 'none';
+                };
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+
+        function savePatient() {
+            const patientData = {
+                nom: document.getElementById('nom').value,
+                prenom: document.getElementById('prenom').value,
+                age: document.getElementById('age').value,
+                groupeSanguin: document.getElementById('groupeSanguin').value,
+                taille: document.getElementById('taille').value,
+                poids: document.getElementById('poids').value,
+                diagnostic: document.getElementById('diagnostic').value,
+                observation: document.getElementById('observation').value,
+                bilan: document.getElementById('bilan').value,
+                avisMedecins: document.getElementById('avisMedecins').value,
+                gesteFait: document.getElementById('gesteFait').value,
+                materielUtilise: document.getElementById('materielUtilise').value
+            };
+            
+            console.log('Données patient sauvegardées:', patientData);
+            alert('✅ Données du patient sauvegardées avec succès!');
+        }
+
+        window.onload = function() {
+            generateChambres();
+            
+            const currentUrl = window.location.href;
+            
+            new QRCode(document.getElementById("qrcode"), {
+                text: currentUrl,
+                width: 256,
+                height: 256,
+                colorDark: "#1976d2",
+                colorLight: "#ffffff",
+                correctLevel: QRCode.CorrectLevel.H
+            });
+            
+            const linkElement = document.getElementById('appLink');
+            linkElement.href = currentUrl;
+            linkElement.textContent = currentUrl;
+            
+            linkElement.onclick = function(e) {
+                e.preventDefault();
+                navigator.clipboard.writeText(currentUrl).then(function() {
+                    alert('✅ Lien copié dans le presse-papiers!');
+                }).catch(function() {
+                    alert('📋 Veuillez copier manuellement: ' + currentUrl);
+                });
+            };
+        };
+    </script>
+
+</body>
+</html>
